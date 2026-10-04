@@ -51,6 +51,7 @@
 					<th data-i18n="size"></th>
 					<th data-i18n="status"></th>
 					<th data-i18n="managedinstalls.timestamp"></th>
+					<th data-i18n="managedinstalls.optional_install"></th>
 					<th data-i18n="type"></th>
 				</tr>
 			</thead>
@@ -80,7 +81,6 @@ $(document).on('appReady', function(){
 		$('#myModal button.ok')
 			.off()
 			.click(function(){$('#myModal').modal('hide')});
-
 
 		$('#myModal').modal('show');
 	})
@@ -127,6 +127,7 @@ $(document).on('appReady', function(){
 				val.size,
 				val.status,
 				val.munki_timestamp,
+				val.optional_install,
 				val.type
 			]);
 			statusList[val.status] ++;
@@ -173,7 +174,7 @@ $(document).on('appReady', function(){
 							// .text(status)
 							.text((status.charAt(0).toUpperCase() + status.slice(1)).replace("_i", ' I').replace("_s", ' S').replace("_r", ' R').replace("_f", ' F')));
 				}
-				
+
 				// Format timestamp
 				var timestamp = $('td:eq(4)', nRow).text();
 				if (timestamp > 0){
@@ -182,6 +183,12 @@ $(document).on('appReady', function(){
 				} else {
 					$('td:eq(4)', nRow).text("")
 				}
+
+				// Format optional_install
+				var colvar = $('td:eq(5)', nRow).text();
+				colvar = colvar == '0' ? '<span class="label label-info">'+i18n.t('No')+'</span>' :
+				colvar = (colvar == '1' ? '<span class="label label-success">'+i18n.t('Yes')+'</span>' : colvar)
+				$('td:eq(5)', nRow).html(colvar)
 			}
 		});
 	});
