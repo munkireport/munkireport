@@ -8,15 +8,21 @@
         "name": "Manifest Name",
         "title": "Manifests"
     },
+    "last_run": "Last Munki Run",
     "munki": "Munki",
+    "sync_status": "Sync Status",
     "munki_versions": {
         "title": "Munki Versions",
-        "tooltip": "Munki versions among all clients"
+        "tooltip": "Munki client version distribution across the fleet."
     },
     "munkiprotocol": "Munki Protocol",
     "panel_title": "Munki statistics this week",
     "report": "Munki Report",
     "run_type": "Run Type",
     "version": "Munki Version",
-    "warnings": "Munki Warnings"
+    "warnings": "Munki Warnings",
+    "tooltips": {
+        "errors": "Most common Munki errors by client count. Click a row for the listing.",
+        "warnings": "Most common Munki warnings by client count. Click a row for the listing."
+    }
 }

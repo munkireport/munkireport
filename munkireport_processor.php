@@ -23,10 +23,10 @@ class Munkireport_processor extends Processor
             $mylist = \Symfony\Component\Yaml\Yaml::parse($data);
         }
 
+        // Empty dict (e.g. client ran while ManagedInstallReport.plist was
+        // missing) is not an error — keep prior DB row, same as managedinstalls.
         if (! $mylist) {
-            throw new Exception(
-                "Error Processing Request: Could not parse data", 1
-            );
+            return $this;
         }
         
         $modelData = [
@@ -85,7 +85,7 @@ class Munkireport_processor extends Processor
                 json_encode(
                     [
                         'error' => truncate_string(
-                            json_decode($modelData['error_json'])[0]
+                            $this->_firstJsonString($modelData['error_json'])
                         )
                     ]
                 )
@@ -103,7 +103,7 @@ class Munkireport_processor extends Processor
                 json_encode(
                     [
                         'warning' => truncate_string(
-                            json_decode($modelData['warning_json'])[0]
+                            $this->_firstJsonString($modelData['warning_json'])
                         )
                     ]
                 )
@@ -118,5 +118,23 @@ class Munkireport_processor extends Processor
             // Delete event
             $this->delete_event();
         }
+    }
+
+    /**
+     * First string entry from a JSON array, or '' if missing/invalid.
+     *
+     * @param string|null $json
+     * @return string
+     */
+    private function _firstJsonString($json)
+    {
+        $decoded = json_decode($json);
+        if (! is_array($decoded) || ! isset($decoded[0])) {
+            return '';
+        }
+        if (is_scalar($decoded[0])) {
+            return (string) $decoded[0];
+        }
+        return '';
     }
 }

@@ -2,7 +2,8 @@
 
 $this->view('listings/default',
 [
-  "i18n_title" => 'munkireport.report',
+  "i18n_title" => 'munkireport.munki',
+  "js_link" => "module/munkireport/js/munki_listing",
   "table" => [
     [
       "column" => "machine.computer_name",
@@ -29,6 +30,11 @@ $this->view('listings/default',
     "sort" => "desc",
     "formatter" => "timestampToMoment",
   ],
+  [
+    "column" => "munkireport.starttime",
+    "i18n_header" => "munkireport.last_run",
+    "formatter" => "munkiStarttimeWithSync",
+  ],
   ["column" => "munkireport.runtype", "i18n_header" => "munkireport.run_type",],
   [
     "column" => "munkireport.errors",
@@ -39,6 +45,16 @@ $this->view('listings/default',
     "column" => "munkireport.warnings",
     "i18n_header" => "warning_plural",
     "filter" => "columnNameFilter",
+  ],
+  [
+    "column" => "munkireport.error_json",
+    "i18n_header" => "munkireport.errors",
+    "formatter" => "munkiJsonMessages",
+  ],
+  [
+    "column" => "munkireport.warning_json",
+    "i18n_header" => "munkireport.warnings",
+    "formatter" => "munkiJsonMessages",
   ],
   ["column" => "munkireport.manifestname", "i18n_header" => "munkireport.manifest.name",],
   ]
