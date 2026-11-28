@@ -1,4 +1,3 @@
-icon: fa-download
 client_tabs:
     munki:
         view: client_munki_tab

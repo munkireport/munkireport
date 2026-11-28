@@ -4,7 +4,7 @@ Filter the results of munki's MANAGED_INSTALL_REPORT.plist
 to these items: 'EndTime', 'StartTime', 'ManifestName', 'ManagedInstallVersion'
 'Errors', 'Warnings', 'RunType'
 
-Version: 1.2 - Skip writing empty cache when ManagedInstallReport.plist is missing
+Skip writing empty cache when ManagedInstallReport.plist is missing
 (avoids uploading {} and server "Could not parse data"). Keep prior cache/hash.
 """
 
