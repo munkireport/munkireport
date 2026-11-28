@@ -1,14 +1,13 @@
+# col-lg-4 (3/row). Buttons together; scrollboxes on even rows.
 row1:
   munki:
-  munki_versions:
   munkiinfo_munkiprotocol:
-row2:
   get_failing:
-  pending:
-  manifests:
-row3:
-  pending_munki:
-  pending_apple:
-row4:
+row2:
   munki_errors:
   munki_warnings:
+  pending:
+row3:
+  pending_munki:
+  munki_versions:
+  manifests:

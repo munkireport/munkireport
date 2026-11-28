@@ -10,11 +10,15 @@
     "munki": "Munki",
     "munki_versions": {
         "title": "Versions Munki",
-        "tooltip": "Versions Munki entre tous les clients"
+        "tooltip": "Répartition des versions Munki clients."
     },
     "munkiprotocol": "Protocole Munki",
     "panel_title": "Statistique de Munki cette semaine",
     "report": "Munki Report",
     "run_type": "Type d'évènement",
-    "version": "Version de Munki"
+    "version": "Version de Munki",
+    "tooltips": {
+        "errors": "Erreurs Munki les plus fréquentes. Cliquez une ligne pour la liste.",
+        "warnings": "Avertissements Munki les plus fréquents. Cliquez une ligne pour la liste."
+    }
 }

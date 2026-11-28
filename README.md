@@ -16,4 +16,5 @@ Table Schema
 * starttime (string) DST datetime of when last munki run started
 * endtime (string) DST datetime of when last munki run ended
 * timestamp (string) datetime of when last munki run
+* report_plist (blob) Serialized ManagedInstallReport plist
 
