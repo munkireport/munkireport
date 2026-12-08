@@ -64,6 +64,16 @@
 <script>
 $(document).on('appReady', function(){
 
+	// Escape client reported values before they are added to HTML strings
+	var escapeHtml = function(value){
+		return String(value)
+			.replace(/&/g, '&amp;')
+			.replace(/</g, '&lt;')
+			.replace(/>/g, '&gt;')
+			.replace(/"/g, '&quot;')
+			.replace(/'/g, '&#39;');
+	}
+
 	var table = $('<div>');
 
 	$('#popoverId').click(function(e){
@@ -93,7 +103,7 @@ $(document).on('appReady', function(){
 		// Create table of all preferences
 		var rows = ''
 		for (key in data){
-			rows = rows + '<tr><th>'+key+'</th><td>'+data[key]+'</td></tr>'
+			rows = rows + '<tr><th>'+escapeHtml(key)+'</th><td>'+escapeHtml(data[key])+'</td></tr>'
 		}
 			table.append('<center><a target="_blank" href="https://github.com/munki/munki/wiki/Preferences#supported-managedinstalls-keys">Munki Wiki - Supported Managedinstalls Keys</a></center>')
 			.append($('<div>')
@@ -159,6 +169,9 @@ $(document).on('appReady', function(){
 			data: dataSet,
 			serverSide: false,
 			order: [0,'asc'],
+			columnDefs: [
+				{targets: '_all', render: $.fn.dataTable.render.text()}
+			],
 			createdRow: function( nRow, aData, iDataIndex ) {
 				// Make filesize human readable
 				var size=$('td:eq(2)', nRow).html();
@@ -187,7 +200,7 @@ $(document).on('appReady', function(){
 				// Format optional_install
 				var colvar = $('td:eq(5)', nRow).text();
 				colvar = colvar == '0' ? '<span class="label label-info">'+i18n.t('No')+'</span>' :
-				colvar = (colvar == '1' ? '<span class="label label-success">'+i18n.t('Yes')+'</span>' : colvar)
+				colvar = (colvar == '1' ? '<span class="label label-success">'+i18n.t('Yes')+'</span>' : escapeHtml(colvar))
 				$('td:eq(5)', nRow).html(colvar)
 			}
 		});
@@ -200,12 +213,12 @@ $(document).on('appReady', function(){
 	$.getJSON(appUrl + '/module/munkireport/get_data/' + serialNumber, function(data){
 		// TODO: check for errors
 		$.each(data, function(prop, val){
-			$('#munki-'+prop).html(val);
+			$('#munki-'+prop).text(val);
 		});
 
 		// Get mwa2 link
 		if(mr.mwa2Link){
-			$('#munki-manifestname').append(' <a class="btn btn-xs btn-info" target="_blank" href="'+mr.mwa2Link+'/manifests/#'+$('#munki-manifestname').text()+'"><i class="fa fa-arrow-circle-right"></span></a>');
+			$('#munki-manifestname').append(' <a class="btn btn-xs btn-info" target="_blank" href="'+mr.mwa2Link+'/manifests/#'+escapeHtml($('#munki-manifestname').text())+'"><i class="fa fa-arrow-circle-right"></span></a>');
 			$('#munki-manifestname a').tooltip(
 				{title: i18n.t('mwa.mwa_link')}
 			);
@@ -234,7 +247,7 @@ $(document).on('appReady', function(){
 			var errors = JSON.parse(data.error_json);
 			$('#munkireport-errors')
 				.removeClass('hide')
-				.html(errors.join("\n"));
+				.text(errors.join("\n"));
 			$('#munkireport-no-errors').addClass('hide');
 		}
 
@@ -242,7 +255,7 @@ $(document).on('appReady', function(){
 			var warnings = JSON.parse(data.warning_json);
 			$('#munkireport-warnings')
 				.removeClass('hide')
-				.html(warnings.join("\n"));
+				.text(warnings.join("\n"));
 			$('#munkireport-no-errors').addClass('hide');
 		}
 	});
