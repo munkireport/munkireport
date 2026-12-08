@@ -25,7 +25,11 @@ $(document).on('appUpdate', function(){
 
             $.each(data, function(i,d){
                 var badge = '<span class="badge pull-right">'+d.count+'</span>';
-                list.append('<a href="'+appUrl+'/show/listing/munkireport/munki/#'+d.manifestname+'" class="list-group-item">'+d.manifestname+badge+'</a>')
+                list.append($('<a>')
+                    .addClass('list-group-item')
+                    .attr('href', appUrl+'/show/listing/munkireport/munki/#'+d.manifestname)
+                    .text(d.manifestname)
+                    .append(badge))
             });
         }
         else{

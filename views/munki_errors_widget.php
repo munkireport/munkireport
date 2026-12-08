@@ -27,7 +27,9 @@ $(document).on('appUpdate', function(){
                     .append($('<span>')
                         .addClass('badge pull-right')
                         .text(obj.count))
-                    .append(error_json))
+                    .append($.map(error_json, function(error){
+                        return document.createTextNode(error);
+                    })))
         });
 
         if( ! data.length){
