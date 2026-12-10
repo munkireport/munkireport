@@ -34,10 +34,7 @@ class Munkireport_controller extends Module_controller
     {
         $obj = new View();
 
-        if (! $this->authorized()) {
-            $obj->view('json', array('msg' => 'Not authorized'));
-        }
-        $columns = [
+$columns = [
           'runtype',
           'version',
           'errors',
@@ -65,9 +62,7 @@ class Munkireport_controller extends Module_controller
     public function get_manifest_stats()
     {
         $obj = new View();
-        if (! $this->authorized()) {
-            $obj->view('json', array('msg' => array('error' => 'Not authorized')));
-        } else {
+else {
           $out = Munkireport_model::selectRaw('count(1) AS count, manifestname')
             ->filter()
             ->groupBy('manifestname')
@@ -87,9 +82,7 @@ class Munkireport_controller extends Module_controller
     public function get_versions()
     {
         $obj = new View();
-        if (! $this->authorized()) {
-            $obj->view('json', array('msg' => array('error' => 'Not authorized')));
-        } else {
+else {
             // $mrm = new Munkireport_model();
             $out = Munkireport_model::selectRaw('version, count(*) AS count')
               ->filter()
@@ -122,17 +115,12 @@ class Munkireport_controller extends Module_controller
     public function get_errors($max = 5)
     {
         $out = array();
-        if (! $this->authorized()) {
-            $out['error'] = 'Not authorized';
-        } else {
-            $out = Munkireport_model::selectRaw('error_json, COUNT(*) as count')
-              ->where('errors', '>', 0)
-              ->filter()
-              ->groupBy('error_json')
-              ->orderBy('count', 'desc')
-              ->limit($max)
-              ->get()
-              ->toArray();
+else {
+            $rows = Munkireport_model::select('error_json')
+                ->where('errors', '>', 0)
+                ->filter()
+                ->get();
+            $out = $this->count_json_messages($rows, 'error_json', (int) $max);
         }
         $obj = new View();
         $obj->view('json', ['msg' => $out]);
@@ -141,21 +129,111 @@ class Munkireport_controller extends Module_controller
     public function get_warnings($max = 5)
     {
         $out = array();
-        if (! $this->authorized()) {
-            $out['error'] = 'Not authorized';
-          } else {
-              $out = Munkireport_model::selectRaw('warning_json, COUNT(*) as count')
+else {
+            $rows = Munkireport_model::select('warning_json')
                 ->where('warnings', '>', 0)
                 ->filter()
-                ->groupBy('warning_json')
-                ->orderBy('count', 'desc')
-                ->limit($max)
-                ->get()
-                ->toArray();
-          }
-          
-          $obj = new View();
-          $obj->view('json', ['msg' => $out]);
+                ->get();
+            $out = $this->count_json_messages($rows, 'warning_json', (int) $max);
+        }
+        $obj = new View();
+        $obj->view('json', ['msg' => $out]);
+    }
+
+    /**
+     * Count machines per individual message inside a JSON array column.
+     * Each machine contributes at most once per distinct message.
+     */
+    private function count_json_messages($rows, $column, $max)
+    {
+        $counts = [];
+        foreach ($rows as $row) {
+            $raw = $row->{$column};
+            if ($raw === null || $raw === '') {
+                continue;
+            }
+            $parsed = json_decode($raw, true);
+            if (json_last_error() !== JSON_ERROR_NONE) {
+                $messages = [trim((string) $raw)];
+            } elseif (is_array($parsed)) {
+                $messages = $parsed;
+            } elseif ($parsed === null || $parsed === '') {
+                continue;
+            } else {
+                $messages = [(string) $parsed];
+            }
+
+            $seen = [];
+            foreach ($messages as $message) {
+                $message = trim((string) $message);
+                if ($message === '' || isset($seen[$message]) || $this->is_blank_munki_message($message)) {
+                    continue;
+                }
+                $seen[$message] = true;
+                if (! isset($counts[$message])) {
+                    $counts[$message] = 0;
+                }
+                $counts[$message]++;
+            }
+        }
+
+        arsort($counts);
+        $out = [];
+        foreach (array_slice($counts, 0, max(0, $max), true) as $message => $count) {
+            $out[] = [
+                $column => $message,
+                'count' => $count,
+            ];
+        }
+        return $out;
+    }
+
+    /**
+     * Skip empty / non-textual messages (bare ERROR:/WARNING:, separators, percents).
+     * Not product- or installer-specific — only requires at least one letter.
+     */
+    private function is_blank_munki_message($message)
+    {
+        $text = preg_replace('/^(ERROR|WARNING):\s*/i', '', $message);
+        $text = trim((string) $text);
+        if ($text === '') {
+            return true;
+        }
+        return ! preg_match('/\p{L}/u', $text);
+    }
+
+    /**
+     * Get listing data with converted timestamps
+     *
+     **/
+    public function get_listing_data()
+    {
+        $obj = new View();
+        
+// Custom SQL query with timestamp conversion and sync calculation
+        $sql = "SELECT 
+            machine.computer_name,
+            reportdata.serial_number,
+            reportdata.long_username,
+            reportdata.remote_ip,
+            machine.os_version,
+            munkireport.version,
+            reportdata.timestamp as last_seen,
+            UNIX_TIMESTAMP(munkireport.starttime) as last_munki_run,
+            ROUND((reportdata.timestamp - UNIX_TIMESTAMP(munkireport.starttime)) / 86400, 1) as sync_days,
+            munkireport.runtype,
+            munkireport.errors,
+            munkireport.warnings,
+            munkireport.manifestname
+        FROM reportdata 
+        LEFT JOIN machine USING (serial_number)
+        LEFT JOIN munkireport USING (serial_number)
+        " . get_machine_group_filter();
+
+        $queryobj = new Munkireport_model();
+        $result = $queryobj->query($sql);
+        
+        $obj->view('json', array('msg' => $result));
     }
 
 } // END class munkireport_module
