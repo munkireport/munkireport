@@ -1,6 +1,6 @@
 <div class="row">
 	<div class="col-lg-6">
-		<h2><span data-i18n="munkireport.errors_and_warnings"></span></h2>
+		<h2 data-i18n="munkireport.errors_and_warnings"></h2>
 		<pre id="munkireport-errors" class="hide alert alert-danger"></pre>
 		<pre id="munkireport-warnings" class="hide alert alert-warning"></pre>
 		<p><i data-i18n="no_errors_or_warnings" data-i18n="listing.loading" id="munkireport-no-errors"></i></p>
